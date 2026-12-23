@@ -3,6 +3,14 @@
 <head>
 <meta charset="utf-8">
 <title>Fit und beweglich</title>
+<meta name="theme-color" content="#1F3A5F">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Fit">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<link rel="icon" type="image/png" href="icon-192.png">
 <meta name="claude:search" content="Eine kleine Trainings-App für Kinder und Eltern mit zwei Programmen: Dehnroutine und Schnelligkeits-Routine mit Reaktionslichtern, Sprints und Sprüngen. Im Menü wählt man die Dehnroutine, drückt Start und bekommt zu jeder Dehnung ein Bild, eine Anleitung und einen Countdown-Timer. Mit Pause, Zurück und Überspringen. Ähnlich wie eine Workout- oder Stretching-Timer-App.">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <style>
@@ -492,6 +500,11 @@ $("rsave").onclick=function(){
  else{o.id=String(o.ts);vitems.push(o);lsSave();vrender();ok()}
 };
 })();
+</script>
+<script>
+if("serviceWorker" in navigator && /^https?:/.test(location.protocol)){
+  window.addEventListener("load",function(){try{navigator.serviceWorker.register("sw.js").catch(function(){})}catch(e){}});
+}
 </script>
 </body>
 </html>
