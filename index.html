@@ -154,6 +154,13 @@ input,select{width:100%;margin-top:4px;padding:12px;border-radius:10px;border:1p
   <h2 style="font-size:18px;margin:20px 0 10px">Verlauf</h2>
   <div id="vlist"></div>
   <p class="tip" id="vstore"></p>
+  <div class="card" id="vcloud" style="margin-top:16px">
+    <b>Sync zwischen Handys</b>
+    <p class="tip" id="vcs" style="margin:6px 0 0">Nicht verbunden. Die Werte liegen nur auf diesem Handy.</p>
+    <label id="vccl">Sync-Code<input id="vcc" placeholder="PROJEKT-ID|API-KEY|GEHEIMWORT" autocapitalize="off" autocorrect="off" spellcheck="false"></label>
+    <button class="btn sec" id="vcb" style="margin-top:12px">Verbinden</button>
+    <button class="btn sec hide" id="vcx" style="margin-top:8px">Trennen</button>
+  </div>
 </section>
 
 <section id="rintro" class="hide">
@@ -432,7 +439,7 @@ $("vsave").onclick=function(){
 function vlocal(){vdb=null;try{vitems=JSON.parse(localStorage.getItem("werte")||"[]")}catch(e){vitems=[]}
  $("vstore").textContent="Die Werte werden nur auf diesem Gerät im Browser gespeichert.";vrender()}
 (function(){
- if(typeof claude==="undefined"||!claude.use){vlocal();return}
+ if(typeof claude==="undefined"||!claude.use){var cc=cloudCfg();if(cc){cloudInit(cc)}else{vlocal()}return}
  var done=false,t=setTimeout(function(){if(!done){done=true;vlocal()}},10000);
  claude.use("db").then(function(db){
   if(done)return;done=true;clearTimeout(t);
@@ -442,6 +449,49 @@ function vlocal(){vdb=null;try{vitems=JSON.parse(localStorage.getItem("werte")||
   vdb.onSnapshot(function(s){vitems=s.docs.map(function(d){var x=d.data();x.id=d.id;return x});vrender()},function(){vlocal()});
  }).catch(function(){if(!done){done=true;clearTimeout(t);vlocal()}});
 })();
+
+/* ---------- Cloud-Sync (Firebase Firestore, REST) ---------- */
+var cfg=null,cpoll=null;
+function cloudCfg(){try{var s=localStorage.getItem("cloudcfg");if(!s)return null;var p=s.split("|");return p.length===3&&p[0]&&p[1]&&p[2]?{pid:p[0],key:p[1],code:p[2]}:null}catch(e){return null}}
+function cbase(){return"https://firestore.googleapis.com/v1/projects/"+encodeURIComponent(cfg.pid)+"/databases/(default)/documents/families/"+encodeURIComponent(cfg.code)+"/entries"}
+function toFs(o){var f={};Object.keys(o).forEach(function(k){var v=o[k];if(v==null||k==="id")return;f[k]=typeof v==="number"?(Number.isInteger(v)?{integerValue:String(v)}:{doubleValue:v}):{stringValue:String(v)}});return{fields:f}}
+function fromFs(doc){var x={id:doc.name.split("/").pop()},f=doc.fields||{};Object.keys(f).forEach(function(k){var v=f[k];x[k]=v.stringValue!==undefined?v.stringValue:v.integerValue!==undefined?Number(v.integerValue):v.doubleValue!==undefined?v.doubleValue:null});return x}
+function cstat(t){$("vcs").textContent=t}
+function cpost(o){return fetch(cbase()+"?key="+encodeURIComponent(cfg.key),{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify(toFs(o))}).then(function(r){if(!r.ok)throw new Error(r.status)})}
+function cpull(){
+ var all=[];
+ function page(tok){return fetch(cbase()+"?key="+encodeURIComponent(cfg.key)+"&pageSize=300"+(tok?"&pageToken="+encodeURIComponent(tok):"")).then(function(r){if(!r.ok)throw new Error(r.status);return r.json()}).then(function(j){(j.documents||[]).forEach(function(d){all.push(fromFs(d))});if(j.nextPageToken)return page(j.nextPageToken)})}
+ return page().then(function(){vitems=all;vrender();var t=new Date();cstat("Verbunden \u2713 Zuletzt aktualisiert um "+("0"+t.getHours()).slice(-2)+":"+("0"+t.getMinutes()).slice(-2)+" Uhr")});
+}
+var cloudDb={
+ add:function(o){return cpost(o).then(cpull)},
+ doc:function(id){return{delete:function(){return fetch(cbase()+"/"+encodeURIComponent(id)+"?key="+encodeURIComponent(cfg.key),{method:"DELETE"}).then(function(r){if(!r.ok)throw new Error(r.status);return cpull()})}}}
+};
+function cshow(on){$("vccl").classList.toggle("hide",on);$("vcb").classList.toggle("hide",on);$("vcx").classList.toggle("hide",!on)}
+function cloudInit(c){
+ cfg=c;vdb=cloudDb;cshow(true);
+ $("vstore").textContent="Die Werte werden in der Cloud gespeichert und auf allen verbundenen Handys angezeigt.";
+ cpull().catch(function(e){cstat("Verbindung fehlgeschlagen ("+e.message+"). Die Werte werden nicht aktualisiert.")});
+ clearInterval(cpoll);cpoll=setInterval(function(){if(!document.hidden)cpull().catch(function(){})},20000);
+}
+document.addEventListener("visibilitychange",function(){if(cfg&&!document.hidden)cpull().catch(function(){})});
+$("vcb").onclick=function(){
+ var s=$("vcc").value.trim(),p=s.split("|");
+ if(p.length!==3||!p[0].trim()||!p[1].trim()||!p[2].trim()){cstat("Der Sync-Code muss so aussehen: PROJEKT-ID|API-KEY|GEHEIMWORT");return}
+ cfg={pid:p[0].trim(),key:p[1].trim(),code:p[2].trim()};cstat("Verbinde ...");
+ cpull().then(function(){
+  localStorage.setItem("cloudcfg",cfg.pid+"|"+cfg.key+"|"+cfg.code);
+  var loc=[];try{loc=JSON.parse(localStorage.getItem("werte")||"[]")}catch(e){}
+  var up=Promise.all(loc.map(function(o){delete o.id;return cpost(o)}));
+  return up.then(function(){try{localStorage.removeItem("werte")}catch(e){}cloudInit(cfg)});
+ }).catch(function(e){cfg=null;cstat("Verbinden hat nicht geklappt ("+e.message+"). Bitte Sync-Code und Firestore-Regeln pr\u00fcfen.")});
+};
+$("vcx").onclick=function(){
+ try{localStorage.removeItem("cloudcfg")}catch(e){}
+ clearInterval(cpoll);cfg=null;cshow(false);$("vcc").value="";cstat("Nicht verbunden. Die Werte liegen nur auf diesem Handy.");vlocal();
+};
+if(typeof claude!=="undefined"&&claude.use)$("vcloud").classList.add("hide");
+
 var _vr=vrender;
 vrender=function(){_vr();vmenu();vmenu2()};
 function vmenu(){
