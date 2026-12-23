@@ -1,0 +1,497 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<title>Fit und beweglich</title>
+<meta name="claude:search" content="Eine kleine Trainings-App für Kinder und Eltern mit zwei Programmen: Dehnroutine und Schnelligkeits-Routine mit Reaktionslichtern, Sprints und Sprüngen. Im Menü wählt man die Dehnroutine, drückt Start und bekommt zu jeder Dehnung ein Bild, eine Anleitung und einen Countdown-Timer. Mit Pause, Zurück und Überspringen. Ähnlich wie eine Workout- oder Stretching-Timer-App.">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<style>
+:root{--bg:#F3F6FA;--card:#FFFFFF;--text:#1F3A5F;--muted:#5B6B80;--accent:#E8702A;--fig:#1F3A5F;--ground:#B8C2CF;--line:#D8E0EA;color-scheme:light;
+box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#0F1722;--card:#1A2433;--text:#E8EEF6;--muted:#9AA9BC;--fig:#A9C2E3;--ground:#3A4960;--line:#2A3749;color-scheme:dark}}
+:root[data-theme="dark"]{--bg:#0F1722;--card:#1A2433;--text:#E8EEF6;--muted:#9AA9BC;--fig:#A9C2E3;--ground:#3A4960;--line:#2A3749;color-scheme:dark}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--text);font-family:system-ui,-apple-system,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;min-height:100vh}
+.wrap{max-width:460px;margin:0 auto;padding:20px 16px 28px}
+h1{font-size:28px;margin:8px 0 4px}
+.sub{color:var(--muted);margin:0 0 20px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:16px}
+.menu-item{display:flex;align-items:center;gap:14px;width:100%;text-align:left;font:inherit;color:inherit;cursor:pointer;margin-bottom:12px}
+.menu-item .ico{font-size:34px}
+.menu-item b{display:block;font-size:19px}
+.menu-item span{color:var(--muted);font-size:14px}
+.btn{background:var(--accent);color:#fff;border:0;border-radius:14px;font:inherit;font-weight:700;font-size:18px;padding:16px;width:100%;cursor:pointer}
+.btn.sec{background:var(--card);color:var(--text);border:1px solid var(--line)}
+.link{background:none;border:0;color:var(--muted);font:inherit;cursor:pointer;padding:8px 0;margin-bottom:8px}
+.seg{display:flex;gap:8px;margin:6px 0 16px}
+.seg button{flex:1;padding:11px;border-radius:12px;border:1px solid var(--line);background:var(--card);color:var(--text);font:inherit;font-weight:600;cursor:pointer}
+.seg button.on{background:var(--text);color:var(--bg);border-color:var(--text)}
+ol.list{margin:0 0 16px;padding-left:22px}
+ol.list li{padding:6px 0;border-bottom:1px solid var(--line)}
+ol.list li:last-child{border:0}
+.bar{height:6px;background:var(--line);border-radius:3px;overflow:hidden;margin:6px 0 14px}
+.bar i{display:block;height:100%;background:var(--accent);width:0;transition:width .3s}
+.fig{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:10px}
+.fig svg{width:100%;height:auto;display:block}
+.name{font-size:24px;font-weight:800;margin:14px 0 2px}
+.side{display:inline-block;background:var(--accent);color:#fff;border-radius:8px;padding:2px 10px;font-size:14px;font-weight:700;margin-left:6px;vertical-align:middle}
+.tip{color:var(--muted);margin:0 0 14px;min-height:44px}
+.timer{position:relative;width:150px;height:150px;margin:0 auto 14px}
+.timer svg{width:150px;height:150px;transform:rotate(-90deg)}
+.timer .t{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center}
+.timer .t b{font-size:46px;line-height:1}
+.timer .t span{font-size:13px;color:var(--muted);margin-top:4px}
+.ctrl{display:flex;gap:10px}
+.ctrl button{flex:1;padding:14px 0;border-radius:14px;border:1px solid var(--line);background:var(--card);color:var(--text);font:inherit;font-size:16px;font-weight:700;cursor:pointer}
+.ctrl button.main{flex:1.6;background:var(--accent);color:#fff;border:0}
+.hide{display:none}
+.big{font-size:60px;text-align:center;margin:20px 0 0}
+.reps{font-size:26px;font-weight:800;color:var(--accent);margin:6px 0}
+.rh{font-weight:800;font-size:13px;color:var(--muted);text-transform:uppercase;letter-spacing:.04em;padding:12px 0 4px}
+.ri{display:flex;justify-content:space-between;gap:10px;padding:6px 0;border-bottom:1px solid var(--line)}
+.ri span{color:var(--accent);font-weight:700;white-space:nowrap}
+label{display:block;font-size:13px;color:var(--muted);margin:12px 0 0}
+input,select{width:100%;margin-top:4px;padding:12px;border-radius:10px;border:1px solid var(--line);background:var(--bg);color:var(--text);font:inherit;font-size:16px}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.ent{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:12px 14px;margin-bottom:10px}
+.eh{display:flex;justify-content:space-between;align-items:center}
+.eh button{background:none;border:0;color:var(--muted);font:inherit;font-size:13px;cursor:pointer;padding:4px 0}
+.ev{margin-top:6px;font-size:15px}
+.ev div{padding:2px 0}
+.srow{padding:4px 0}
+#mhome{display:block;width:100%;text-align:left;font:inherit;color:inherit;cursor:pointer;margin-bottom:14px}
+.brow{padding:8px 0;border-bottom:1px solid var(--line)}
+.brow:last-child{border:0;padding-bottom:0}
+.bl{font-weight:700}
+.bs{color:var(--muted);font-size:14px;margin-top:2px}
+.bs em{color:var(--accent);font-style:normal;font-weight:700}
+.tile{display:flex;gap:12px;align-items:center;padding:12px 0;border-top:1px solid var(--line);margin-top:10px}
+.tf{flex:0 0 88px;background:var(--bg);border-radius:12px;padding:6px}
+.tf svg{width:100%;height:auto;display:block}
+.tb{flex:1;min-width:0}
+.tt{font-size:13px;color:var(--muted);font-weight:700}
+.rec{font-size:30px;font-weight:800;line-height:1.15}
+.rec small{font-size:14px;color:var(--muted);font-weight:600}
+.bdg{display:inline-block;border-radius:999px;padding:2px 10px;font-size:12px;font-weight:700;margin-top:2px;background:var(--line);color:var(--muted)}
+.bdg.good{background:rgba(62,142,99,.2);color:#2F9E6B}
+.spk{display:block;height:34px;width:100%;margin-top:6px}
+.lc{font-size:12px;color:var(--muted);margin-top:2px}
+.lc b.up{color:#2F9E6B}
+.lc b.dn{color:#D9534F}
+.ph{display:inline-block;color:#fff;border-radius:8px;padding:2px 10px;font-size:13px;font-weight:700}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+<section id="menu">
+  <h1>Fit und beweglich</h1>
+  <p class="sub">Wähle ein Programm.</p>
+  <button class="card menu-item" id="openStretch"><span class="ico">🤸</span><div><b>Dehnroutine</b><span>6 Übungen, ca. 7 Minuten</span></div></button>
+  <button class="card menu-item" id="openSpeed"><span class="ico">⚡</span><div><b>Schnelligkeits-Routine</b><span>14 Übungen, ca. 45 Minuten</span></div></button>
+  <button class="card menu-item" id="openPower"><span class="ico">🔥</span><div><b>Treppen + Kraft und Rumpf</b><span>10 Schritte, ca. 25 Minuten</span></div></button>
+  <button class="card menu-item" id="openVals"><span class="ico">📈</span><div><b>Meine Werte</b><span>20-m-Sprint, Fingerspitzen, Reaktionspunkte</span></div></button>
+  <button class="card hide" id="mhome"></button>
+</section>
+
+<section id="intro" class="hide">
+  <button class="link" id="back1">← Menü</button>
+  <h1>Dehnroutine</h1>
+  <p class="sub">Jede Dehnung wird gehalten, bei einseitigen Übungen auf beiden Seiten. Ruhig atmen, nicht wippen. Es darf ziehen, aber nicht wehtun.</p>
+  <div class="card"><ol class="list" id="exList"></ol>
+    <b>Haltezeit pro Dehnung</b>
+    <div class="seg" id="durSeg"><button data-d="30">30 s</button><button data-d="40" class="on">40 s</button><button data-d="45">45 s</button></div>
+    <button class="btn" id="start">Start</button>
+  </div>
+</section>
+
+<section id="run" class="hide">
+  <div style="display:flex;justify-content:space-between;color:var(--muted);font-size:14px"><span id="count"></span><button class="link" id="quit" style="padding:0;margin:0">Beenden</button></div>
+  <div class="bar"><i id="prog"></i></div>
+  <div class="fig" id="fig"></div>
+  <div class="name"><span id="nm"></span><span class="side hide" id="sd"></span></div>
+  <p class="tip" id="tip"></p>
+  <div class="timer">
+    <svg viewBox="0 0 120 120"><circle cx="60" cy="60" r="54" fill="none" stroke="var(--line)" stroke-width="9"/><circle id="ring" cx="60" cy="60" r="54" fill="none" stroke="var(--accent)" stroke-width="9" stroke-linecap="round" stroke-dasharray="339.3" stroke-dashoffset="0"/></svg>
+    <div class="t"><b id="sec">40</b><span id="lbl">Halten</span></div>
+  </div>
+  <div class="ctrl"><button id="prev">Zurück</button><button class="main" id="pause">Pause</button><button id="next">Weiter</button></div>
+</section>
+
+<section id="done" class="hide">
+  <div class="big">🎉</div>
+  <h1 style="text-align:center">Geschafft!</h1>
+  <p class="sub" style="text-align:center">Super gedehnt. Trink einen Schluck Wasser. Alle 2 Wochen den Fingerspitzen-Test machen und den Abstand zum Boden aufschreiben.</p>
+  <button class="btn" id="again">Nochmal</button>
+  <button class="btn sec" id="home" style="margin-top:10px">Zum Menü</button>
+</section>
+
+<section id="vals" class="hide">
+  <button class="link" id="vback">← Menü</button>
+  <h1>Meine Werte</h1>
+  <p class="sub">Alle 2 Wochen messen, ausgeruht und unter gleichen Bedingungen.</p>
+  <div class="card hide" id="vsum" style="margin-bottom:12px"></div>
+  <div class="card">
+    <b>Neuer Eintrag</b>
+    <label>Datum<input type="date" id="vd"></label>
+    <label>Fingerspitzen-Abstand zum Boden (cm)<input id="vcm" inputmode="decimal" placeholder="z. B. 16"></label>
+    <label>20-m-Sprint (Sekunden)<input id="vs" inputmode="decimal" placeholder="z. B. 4,2"></label>
+    <label>ReactionX-Drill<select id="vdr"></select></label>
+    <div class="two"><label>Punkte<input id="vp" inputmode="numeric"></label><label>Durchschnitt (s)<input id="va" inputmode="decimal"></label></div>
+    <label>Notiz<input id="vn" maxlength="120" placeholder="optional"></label>
+    <button class="btn" id="vsave" style="margin-top:16px">Speichern</button>
+    <p class="tip" id="vmsg" style="margin:10px 0 0;min-height:22px"></p>
+  </div>
+  <h2 style="font-size:18px;margin:20px 0 10px">Verlauf</h2>
+  <div id="vlist"></div>
+  <p class="tip" id="vstore"></p>
+</section>
+
+<section id="rintro" class="hide">
+  <button class="link" id="rback">← Menü</button>
+  <h1 id="rtitle">Schnelligkeits-Routine</h1>
+  <p class="sub" id="rsub">Aufwecken, Reaktionslichter, Sprints und Sprünge. Sauber vor schnell. Danach dehnen.</p>
+  <div class="card"><div id="rList" style="margin-bottom:16px"></div><button class="btn" id="rstart">Start</button></div>
+</section>
+
+<section id="rrun" class="hide">
+  <div style="display:flex;justify-content:space-between;color:var(--muted);font-size:14px"><span id="rcount"></span><button class="link" id="rquit" style="padding:0;margin:0">Beenden</button></div>
+  <div class="bar"><i id="rprog"></i></div>
+  <div style="margin-bottom:10px"><span class="ph" id="rph"></span></div>
+  <div class="fig" id="rfig"></div>
+  <div class="timer hide" id="rtimer" style="margin-top:10px">
+    <svg viewBox="0 0 120 120"><circle cx="60" cy="60" r="54" fill="none" stroke="var(--line)" stroke-width="9"/><circle id="rring" cx="60" cy="60" r="54" fill="none" stroke="var(--accent)" stroke-width="9" stroke-linecap="round" stroke-dasharray="339.3" stroke-dashoffset="0"/></svg>
+    <div class="t"><b id="rsec">2:00</b><span id="rlbl">Pause</span></div>
+  </div>
+  <div class="name"><span id="rnm"></span><span class="side hide" id="rsd"></span></div>
+  <div id="rapp" style="color:var(--muted);font-size:13px;font-style:italic"></div>
+  <div class="reps" id="rreps"></div>
+  <p class="tip" id="rtip"></p>
+  <div class="card hide" id="rform" style="margin-bottom:12px">
+    <b>Ergebnis eintragen</b> <span id="rdrn" style="color:var(--muted);font-size:13px"></span>
+    <div class="two"><label>Punkte<input id="rp" inputmode="numeric"></label><label>Durchschnitt (s)<input id="ra" inputmode="decimal"></label></div>
+    <button class="btn sec" id="rsave" style="margin-top:12px">Speichern</button>
+    <p class="tip" id="rmsg" style="margin:8px 0 0;min-height:20px"></p>
+  </div>
+  <div class="ctrl"><button id="rprev">Zurück</button><button class="main" id="rnext">Erledigt</button></div>
+</section>
+
+<section id="rdone" class="hide">
+  <div class="big">💪</div>
+  <h1 style="text-align:center">Stark!</h1>
+  <p class="sub" style="text-align:center">Geschafft. Trinken nicht vergessen und jetzt 10 Minuten dehnen.</p>
+  <button class="btn" id="rtodehn">Dehnroutine starten</button>
+  <button class="btn sec" id="rhome" style="margin-top:10px">Zum Menü</button>
+</section>
+
+</div>
+<script>
+(function(){
+var $=function(i){return document.getElementById(i)};
+var EX=[
+ {n:"Oberschenkelrückseite",t:"Sitzen, Beine gestreckt. Rücken gerade, mit den Händen Richtung Fußspitzen greifen.",f:1},
+ {n:"Wade",t:"Hände an die Wand, ein Bein nach hinten. Ferse bleibt am Boden, Knie gestreckt.",f:2,two:1},
+ {n:"Hüftbeuger",t:"Ausfallschritt, hinteres Knie auf ein Kissen. Becken sanft nach vorn, Oberkörper aufrecht.",f:3,two:1},
+ {n:"Oberschenkelvorderseite",t:"Im Stand Fuß zum Po ziehen, Knie zeigen nach unten. An der Wand festhalten.",f:4,two:1},
+ {n:"Innenseite Oberschenkel",t:"Schmetterling: Fußsohlen zusammen, Knie sanft Richtung Boden sinken lassen.",f:5},
+ {n:"Unterer Rücken",t:"Kindhaltung: auf den Fersen sitzen, Oberkörper nach vorn ablegen, Arme lang.",f:6}
+];
+// Figuren: p = Punkte (x,y), o = orange (gedehnte Stelle), y nach oben
+var FIG={
+1:{h:[92,56,8],s:[[[[40,10],[140,10]],1],[[[140,10],[145,22]],0],[[[40,10],[80,42]],0],[[[80,42],[125,18]],0]]},
+2:{w:150,h:[118,70,8],s:[[[[28,6],[72,42]],1],[[[72,42],[108,60]],0],[[[108,60],[146,58]],0],[[[72,42],[100,28],[96,6]],0]]},
+3:{h:[70,78,8],s:[[[[70,40],[70,68]],0],[[[70,40],[40,10]],1],[[[40,10],[14,16]],0],[[[70,40],[108,40],[108,6]],0],[[[108,6],[120,6]],0],[[[70,64],[88,50]],0]]},
+4:{w:24,h:[70,82,8],s:[[[[70,6],[70,44]],0],[[[70,44],[70,72]],0],[[[70,44],[68,18]],1],[[[68,18],[96,42]],0],[[[70,68],[30,66]],0],[[[70,66],[92,50]],0]]},
+5:{h:[85,62,8],s:[[[[85,14],[85,50]],0],[[[85,14],[36,24],[80,9]],1],[[[85,14],[134,24],[90,9]],1],[[[85,46],[64,28],[78,12]],0],[[[85,46],[106,28],[92,12]],0]]},
+6:{h:[122,20,7],s:[[[[28,9],[82,9]],0],[[[82,9],[46,32]],0],[[[46,32],[108,22]],1],[[[100,20],[156,9]],0]]}
+};
+function svg(k){
+ var f=FIG[k],o='<svg viewBox="0 0 170 92" role="img" aria-label="Dehnung"><g transform="translate(0,92) scale(1,-1)" stroke-linecap="round" stroke-linejoin="round" fill="none">';
+ o+='<line x1="0" y1="2" x2="170" y2="2" stroke="var(--ground)" stroke-width="2"/>';
+ if(f.w)o+='<line x1="'+f.w+'" y1="2" x2="'+f.w+'" y2="88" stroke="var(--ground)" stroke-width="5"/>';
+ f.s.forEach(function(s){var d=s[0].map(function(p,i){return(i?'L':'M')+p[0]+' '+p[1]}).join(' ');
+  o+='<path d="'+d+'" stroke="'+(s[1]?'var(--accent)':'var(--fig)')+'" stroke-width="5"/>'});
+ o+='<circle cx="'+f.h[0]+'" cy="'+f.h[1]+'" r="'+f.h[2]+'" fill="var(--fig)" stroke="none"/></g></svg>';
+ return o;
+}
+var steps=[];
+EX.forEach(function(e){ if(e.two){steps.push({e:e,s:"Linke Seite"});steps.push({e:e,s:"Rechte Seite"});} else steps.push({e:e,s:""}); });
+var dur=40,PREP=5,idx=0,phase="prep",total=PREP*1000,rem=PREP*1000,paused=false,last=0,timer=null,ctx=null,lock=null,lastSec=-1;
+function show(id){["menu","intro","run","done","rintro","rrun","rdone","vals"].forEach(function(x){$(x).classList.toggle("hide",x!==id)});window.scrollTo(0,0)}
+function beep(f,d){try{ctx=ctx||new (window.AudioContext||window.webkitAudioContext)();var o=ctx.createOscillator(),g=ctx.createGain();o.frequency.value=f;g.gain.value=.15;o.connect(g);g.connect(ctx.destination);o.start();o.stop(ctx.currentTime+d)}catch(e){}}
+function buzz(p){try{navigator.vibrate&&navigator.vibrate(p)}catch(e){}}
+function wake(){try{if(navigator.wakeLock){navigator.wakeLock.request("screen").then(function(l){lock=l}).catch(function(){})}}catch(e){}}
+function unwake(){try{lock&&lock.release();lock=null}catch(e){}}
+$("exList").innerHTML=EX.map(function(e){return"<li>"+e.n+(e.two?" (beide Seiten)":"")+"</li>"}).join("");
+$("openStretch").onclick=function(){show("intro")};
+$("back1").onclick=function(){show("menu")};
+$("durSeg").onclick=function(ev){var b=ev.target.closest("button");if(!b)return;dur=+b.dataset.d;[].forEach.call($("durSeg").children,function(x){x.classList.toggle("on",x===b)})};
+function load(i,ph){
+ idx=i;phase=ph||"prep";var st=steps[i];
+ total=(phase==="prep"?PREP:dur)*1000;rem=total;lastSec=-1;
+ $("count").textContent="Dehnung "+(i+1)+" von "+steps.length;
+ $("prog").style.width=(i/steps.length*100)+"%";
+ $("fig").innerHTML=svg(st.e.f);$("nm").textContent=st.e.n;
+ $("sd").textContent=st.s;$("sd").classList.toggle("hide",!st.s);
+ $("tip").textContent=st.e.t;
+ render();
+}
+function render(){
+ var s=Math.ceil(rem/1000);$("sec").textContent=s;
+ $("lbl").textContent=phase==="prep"?"Mach dich bereit":"Halten";
+ $("ring").style.strokeDashoffset=(339.3*(1-rem/total)).toFixed(1);
+ $("ring").style.stroke=phase==="prep"?"var(--muted)":"var(--accent)";
+}
+function tick(){
+ var now=Date.now(),dt=now-last;last=now;
+ if(paused)return;
+ rem-=dt;
+ var s=Math.ceil(rem/1000);
+ if(s!==lastSec){lastSec=s;if(s>0&&s<=3)beep(660,.08)}
+ if(rem<=0){
+  if(phase==="prep"){phase="hold";total=dur*1000;rem=total;lastSec=-1;beep(880,.25);buzz(60);render();return}
+  beep(660,.12);setTimeout(function(){beep(880,.2)},160);buzz([80,60,80]);
+  if(idx+1>=steps.length){finish();return}
+  load(idx+1,"prep");return;
+ }
+ render();
+}
+function begin(){
+ try{ctx=ctx||new (window.AudioContext||window.webkitAudioContext)();ctx.resume&&ctx.resume()}catch(e){}
+ paused=false;$("pause").textContent="Pause";show("run");load(0,"prep");wake();
+ clearInterval(timer);last=Date.now();timer=setInterval(tick,100);
+}
+function stop(){clearInterval(timer);timer=null;unwake()}
+function finish(){stop();$("prog").style.width="100%";show("done");beep(880,.3)}
+$("start").onclick=begin;$("again").onclick=begin;
+$("home").onclick=function(){show("menu")};
+$("quit").onclick=function(){stop();show("intro")};
+$("pause").onclick=function(){paused=!paused;last=Date.now();$("pause").textContent=paused?"Weiter":"Pause"};
+$("next").onclick=function(){if(idx+1>=steps.length){finish();return}load(idx+1,"prep");paused=false;$("pause").textContent="Pause";last=Date.now()};
+$("prev").onclick=function(){load(Math.max(0,idx-(phase==="hold"&&total-rem>3000?0:1)),"prep");paused=false;$("pause").textContent="Pause";last=Date.now()};
+document.addEventListener("visibilitychange",function(){last=Date.now();if((timer||rpt)&&!document.hidden)wake()});
+
+/* ---------- Schnelligkeits-Routine ---------- */
+var CL={o:"var(--accent)",n:"var(--fig)",g:"var(--ground)"};
+function sg(p,c,w){return '<path d="'+p.map(function(q,i){return(i?"L":"M")+q[0]+" "+q[1]}).join(" ")+'" stroke="'+(CL[c]||CL.n)+'" stroke-width="'+(w||4)+'"/>'}
+function hd(x,y,r){return '<circle cx="'+x+'" cy="'+y+'" r="'+(r||6)+'" fill="var(--fig)" stroke="none"/>'}
+function lp(x,y){return '<circle cx="'+x+'" cy="'+y+'" r="5" fill="var(--accent)" stroke="none"/><circle cx="'+x+'" cy="'+y+'" r="8" stroke="var(--accent)" stroke-opacity=".4" stroke-width="1.5"/>'}
+function bk(x0,y0,x1,y1){return '<rect x="'+x0+'" y="'+y0+'" width="'+(x1-x0)+'" height="'+(y1-y0)+'" fill="var(--ground)" stroke="none"/>'}
+function ar(x0,y0,x1,y1){var a=Math.atan2(y1-y0,x1-x0);return sg([[x0,y0],[x1,y1]],"o",2)+sg([[x1-7*Math.cos(a+.5),y1-7*Math.sin(a+.5)],[x1,y1],[x1-7*Math.cos(a-.5),y1-7*Math.sin(a-.5)]],"o",2)}
+function pr(h,n,hp,L,A,r){var s=sg([n,hp],"n",5)+hd(h[0],h[1],r);L.forEach(function(l){s+=sg([hp].concat(l),"n",4.5)});A.forEach(function(a){s+=sg([n].concat(a),"n",3.5)});return s}
+function V(s){return '<svg viewBox="0 0 100 80" role="img" aria-label="Übung"><g transform="translate(0,80) scale(1,-1)" stroke-linecap="round" stroke-linejoin="round" fill="none">'+sg([[0,2],[100,2]],"g",2)+s+'</g></svg>'}
+var F={
+ pogo:function(){return pr([50,66],[50,59],[50,38],[[[46,26],[46,13]],[[54,26],[54,13]]],[[[40,48],[38,40]],[[60,48],[62,40]]])},
+ slide:function(){return pr([54,60],[52,53],[50,32],[[[32,24],[26,4]],[[70,24],[78,4]]],[[[36,40],[30,36]],[[68,40],[74,36]]])+ar(40,70,14,70)+ar(60,70,86,70)},
+ lunge:function(){return pr([50,66],[50,58],[50,36],[[[78,36],[78,4]],[[26,8],[8,12]]],[[[60,48],[56,40]]])},
+ lslide:function(){return lp(8,14)+lp(92,14)+pr([54,52],[52,46],[50,28],[[[36,20],[32,4]],[[64,20],[70,4]]],[[[40,34],[34,30]],[[62,34],[68,30]]])+ar(40,66,18,66)+ar(60,66,82,66)},
+ arc:function(){return lp(12,16)+lp(26,50)+lp(74,50)+lp(88,16)+pr([50,52],[50,45],[50,28],[[[40,16],[36,4]],[[60,16],[64,4]]],[[[40,34]],[[60,34]]])},
+ sprint4:function(){return lp(78,16)+lp(90,32)+lp(90,52)+lp(78,66)+pr([40,64],[34,56],[22,38],[[[38,38],[42,22]],[[12,26],[0,14]]],[[[46,48],[52,54]],[[20,50],[12,42]]])},
+ sprint1:function(){return lp(90,16)+pr([54,62],[48,54],[36,36],[[[52,36],[56,20]],[[26,24],[10,12]]],[[[60,46],[66,52]],[[34,48],[26,40]]])+ar(66,70,84,70)},
+ wall:function(){return bk(90,2,95,76)+pr([80,62],[72,54],[52,36],[[[36,20],[30,4]],[[76,32],[70,18]]],[[[90,52]]])},
+ hk:function(){return bk(22,2,50,16)+pr([57,70],[56,62],[55,42],[[[47,32],[38,16]],[[68,36],[62,22]]],[[[44,52]],[[68,52]]])+ar(78,18,78,48)},
+ wide:function(){return pr([66,68],[60,58],[46,42],[[[62,30],[74,18]],[[40,26],[48,14]]],[[[78,66]],[[40,62]]])+ar(8,8,92,8)},
+ knee:function(){return pr([50,68],[50,60],[50,40],[[[46,28],[40,14]],[[54,28],[60,14]]],[[[42,70]],[[58,70]]])+ar(84,14,84,56)},
+ door:function(){return sg([[90,2],[90,76]],"g",5)+sg([[80,68],[92,68]],"o",3)+pr([55,68],[54,60],[50,40],[[[46,28],[44,14]],[[54,28],[58,14]]],[[[78,68]],[[70,64]]])},
+ stool:function(){return bk(66,2,84,24)+pr([44,58],[40,52],[28,32],[[[42,24],[40,4]],[[34,22],[24,4]]],[[[52,36],[58,26]],[[54,46],[64,38]]])+'<circle cx="56" cy="22" r="5" fill="var(--accent)" stroke="none"/>'}
+};
+var PH={a:["Aufwecken","#E8702A"],b:["Licht-Gleiter","#3B7DC4"],c:["Licht-Sprints","#2E5C99"],d:["Pause","#8A94A3"],e:["Sprünge und Explosivität","#3E8E63"],f:["Richtungswechsel und Dribbling","#E8702A"],g:["Treppensprints","#2E5C99"],h:["Kraft und Rumpf (2 Runden)","#3E8E63"]};
+var SPEED=[
+ {p:"a",n:"Pogo-Federn",a:"Pogos",r:"4x hin-zurück",d:"Kleine, schnelle, federnde Sprünge, die Füße aktivieren.",f:"pogo"},
+ {p:"a",n:"Seitwärts-Gleiter",a:"Defense Slides",r:"6x hin-zurück",d:"Seitlich gleiten, Knie gebeugt, Füße nicht überkreuzen.",f:"slide"},
+ {p:"a",n:"Tiefe Schritte",a:"Lunges",r:"5x je Seite",d:"Langsam und kontrolliert in den Ausfallschritt.",f:"lunge"},
+ {p:"b",n:"Licht-Gleiter",a:"ReactionX: Defensiv Slides Basis-Mitte",r:"2 bis 3x",d:"Zum aufleuchtenden Licht gleiten, antippen, zurück. Grundstellung halten.",f:"lslide"},
+ {p:"b",n:"Licht-Gleiter Pro",a:"ReactionX: Defensiv Slides Basis-3",r:"2 bis 3x",d:"4 Lichter, Verzögerung 0,1 s, Start nach 3 s.",f:"arc"},
+ {p:"b",n:"Blitz-Gleiter",a:"ReactionX: Basis-Slides 1-1 15s",r:"2 bis 3x",d:"Kurz und mit voller Intensität. Danach 30 bis 60 Sekunden Pause.",f:"lslide"},
+ {p:"c",n:"Licht-Sprint",a:"ReactionX: Sprint Standard-4",r:"2 bis 3x",d:"Beim Aufleuchten losspurten. Volle Pause (1 bis 2 Minuten) zwischen den Sprints.",f:"sprint4"},
+ {p:"c",n:"Blitz-Sprint",a:"ReactionX: Basis-Sprint 15s",r:"2 bis 3x",d:"Kurze, schnelle Sprints. Aufhören, sobald er langsamer oder unsauber wird.",f:"sprint1"},
+ {p:"d",n:"Pause",a:"",r:"2 Minuten",d:"Trinken, ruhig atmen, Beine ausschütteln.",pause:120},
+ {p:"e",n:"Wand-Antrieb",a:"Wall Drives",r:"5x je Knie",d:"Gegen die Wand lehnen, Knie hochziehen, gegen die Wand sprinten.",f:"wall"},
+ {p:"e",n:"Sessel-Springer",a:"High-Knee-Jumps",r:"8x je Seite",d:"Fuß auf dem Sessel, explosiv hochspringen. Alternativ über Fotoalbum oder Trommelstick.",f:"hk"},
+ {p:"e",n:"Weitsprung",a:"Standweitsprung",r:"3x",d:"Mit Armschwung weit springen, weich und kontrolliert landen.",f:"wide"},
+ {p:"e",n:"Knie-Katapult",a:"Jumps aus dem Knien",r:"5x",d:"Vom Boden aus dem Knien hochspringen.",f:"knee"},
+ {p:"e",n:"Tür-Rakete",a:"Hochsprung an der Tür",r:"3x",d:"Am Türrahmen hochspringen, so hoch wie möglich strecken und die Marke antippen. Weich landen.",f:"door"},
+ {p:"f",n:"Hocker-Move",a:"Andribbeln, tief, antippen, explosiv vorbei",r:"5 Durchgänge",d:"Hocker andribbeln, Grundstellung, antippen (nicht abstützen), kräftiger erster Schritt vorbei, Korbleger.",f:"stool"}
+];
+var S=SPEED;
+var rcnt=0,RD={"Licht-Gleiter":"Defensiv Slides Basis-Mitte","Licht-Gleiter Pro":"Defensiv Slides Basis-3","Blitz-Gleiter":"Basis-Slides 1-1 15s","Licht-Sprint":"Sprint Standard-4","Blitz-Sprint":"Basis-Sprint 15s"};
+var ri=0,rpt=null;
+function rlist(){var o="",lp0="";S.forEach(function(s){if(s.p!==lp0&&s.p!=="d"){o+='<div class="rh">'+PH[s.p][0]+'</div>'}lp0=s.p;o+='<div class="ri"><div>'+s.n+'</div><span>'+s.r+'</span></div>'});$("rList").innerHTML=o}
+rlist();
+function rstop(){if(rpt){clearInterval(rpt);rpt=null}}
+function rload(i){
+ rstop();ri=i;var s=S[i];
+ $("rcount").textContent="Übung "+(i+1)+" von "+S.length;
+ $("rprog").style.width=(i/S.length*100)+"%";
+ $("rph").textContent=PH[s.p][0];$("rph").style.background=PH[s.p][1];
+ $("rnm").textContent=s.n;$("rapp").textContent=s.a;$("rreps").textContent=s.r;$("rtip").textContent=s.d;
+ $("rfig").classList.toggle("hide",!!s.pause);
+ $("rform").classList.toggle("hide",!RD[s.n]);$("rdrn").textContent=RD[s.n]?"· "+RD[s.n]:"";rcnt=0;$("rmsg").textContent="";$("rp").value="";$("ra").value="";$("rtimer").classList.toggle("hide",!(s.pause||s.hold));$("rsd").textContent=s.s||"";$("rsd").classList.toggle("hide",!s.s);
+ $("rnext").textContent=s.pause?"Pause überspringen":s.hold?"Überspringen":(i===S.length-1?"Fertig":"Erledigt");
+ if(s.pause){
+  $("rlbl").textContent="Pause";$("rring").style.stroke="var(--accent)";var end=Date.now()+s.pause*1000,tot=s.pause*1000;
+  var upd=function(){var rem=Math.max(0,end-Date.now()),sec=Math.ceil(rem/1000);
+   $("rsec").textContent=Math.floor(sec/60)+":"+("0"+sec%60).slice(-2);
+   $("rring").style.strokeDashoffset=(339.3*(1-rem/tot)).toFixed(1);
+   if(rem<=0){rstop();beep(880,.3);buzz([120,60,120])}};
+  upd();rpt=setInterval(upd,250);
+ }else{$("rfig").innerHTML=V(F[s.f]());if(s.hold)rhold(s)}
+}
+function rhold(s){
+ var ph="prep",tot=5000,end=Date.now()+tot,lastS=-1;
+ $("rlbl").textContent="Mach dich bereit";$("rring").style.stroke="var(--muted)";
+ var upd=function(){var rem=Math.max(0,end-Date.now()),sec=Math.ceil(rem/1000);
+  $("rsec").textContent=sec;$("rring").style.strokeDashoffset=(339.3*(1-rem/tot)).toFixed(1);
+  if(sec>0&&sec<=3&&sec!==lastS){lastS=sec;beep(660,.08)}
+  if(rem<=0){
+   if(ph==="prep"){ph="hold";tot=s.hold*1000;end=Date.now()+tot;lastS=-1;$("rlbl").textContent="Halten";$("rring").style.stroke="var(--accent)";beep(880,.25);buzz(60)}
+   else{rstop();beep(660,.12);setTimeout(function(){beep(880,.2)},160);buzz([80,60,80]);if(ri+1>=S.length)rfinish();else rload(ri+1)}
+  }};
+ upd();rpt=setInterval(upd,100);
+}
+function rfinish(){rstop();unwake();show("rdone");beep(880,.3)}
+F.stairs=function(){return sg([[2,2],[24,2],[24,16],[44,16],[44,30],[64,30],[64,44],[84,44],[84,58],[98,58]],"g",3)+pr([70,72],[64,64],[52,48],[[[66,48],[66,32]],[[44,40],[36,18]]],[[[76,56]],[[46,58]]])};
+F.plank=function(){return pr([82,26],[70,22],[40,16],[[[20,12],[8,6]]],[[[70,6],[82,6]]])};
+F.side=function(){return pr([78,42],[68,34],[40,18],[[[24,12],[8,6]]],[[[68,6],[80,6]],[[68,52]]])};
+F.dead=function(){return pr([84,8],[72,8],[44,8],[[[40,30],[22,32]],[[20,12],[8,8]]],[[[72,36]],[[92,12]]],5)};
+F.bridge=function(){return pr([88,7],[78,6],[46,28],[[[28,28],[24,6]]],[[[60,5]]],5)};
+F.squat=function(){return pr([52,56],[46,50],[26,26],[[[52,28],[46,4]]],[[[68,46]]])};
+F.one=function(){return pr([50,66],[50,58],[50,36],[[[50,22],[50,4]],[[66,36],[62,22]]],[[[32,52]],[[68,52]]])};
+F.calf=function(){return pr([50,68],[50,60],[50,40],[[[48,26],[48,12]],[[52,26],[52,12]]],[[[42,46]],[[58,46]]])+ar(78,12,78,46)};
+var POWER=[
+ {p:"g",n:"Treppensprints",a:"Im Treppenhaus",r:"4 bis 6x",d:"8 bis 12 Stufen hoch sprinten, eine Stufe pro Schritt, Oberkörper leicht nach vorn, Arme mitschwingen. Runter immer langsam gehen, Hand am Geländer. 1 bis 2 Minuten Pause. Sportschuhe, trockene Stufen, ein Erwachsener schaut zu.",f:"stairs"},
+ {p:"h",n:"Plank",a:"Rumpf",r:"30 Sekunden",hold:30,d:"Körper gerade wie ein Brett, Bauch fest, nicht ins Hohlkreuz fallen.",f:"plank"},
+ {p:"h",n:"Seitstütz",s:"Linke Seite",a:"Rumpf",r:"20 Sekunden",hold:20,d:"Hüfte hoch, Körper bildet eine Linie.",f:"side"},
+ {p:"h",n:"Seitstütz",s:"Rechte Seite",a:"Rumpf",r:"20 Sekunden",hold:20,d:"Hüfte hoch, Körper bildet eine Linie.",f:"side"},
+ {p:"h",n:"Dead Bug (Käfer)",a:"Rumpf",r:"8x je Seite",d:"Rücken am Boden, gegengleich Arm und Bein strecken.",f:"dead"},
+ {p:"h",n:"Glute Bridge",a:"Po und Hüfte",r:"12x",d:"Becken heben, Po anspannen. Später einbeinig (8x je Seite).",f:"bridge"},
+ {p:"h",n:"Kniebeugen",a:"Beine",r:"12x",d:"Langsam, Knie zeigen über die Füße, Rücken gerade.",f:"squat"},
+ {p:"h",n:"Einbeinstand",s:"Linkes Bein",a:"Stabilität",r:"30 Sekunden",hold:30,d:"Später auf einem Kissen. Gut für Knie und Sprunggelenke.",f:"one"},
+ {p:"h",n:"Einbeinstand",s:"Rechtes Bein",a:"Stabilität",r:"30 Sekunden",hold:30,d:"Später auf einem Kissen. Gut für Knie und Sprunggelenke.",f:"one"},
+ {p:"h",n:"Wadenheben",a:"Waden und Füße",r:"15x",d:"Hoch auf die Zehen, langsam runter. Später einbeinig.",f:"calf"}
+];
+function openR(l,t,sb){S=l;$("rtitle").textContent=t;$("rsub").textContent=sb;rlist();show("rintro")}
+$("openSpeed").onclick=function(){openR(SPEED,"Schnelligkeits-Routine","Aufwecken, Reaktionslichter, Sprints und Sprünge. Sauber vor schnell. Danach dehnen.")};
+$("openPower").onclick=function(){openR(POWER,"Treppen + Kraft und Rumpf","Erst Treppensprints, dann Kraft und Rumpf in 2 Runden. Danach Blackroll und dehnen.")};
+$("rback").onclick=function(){show("menu")};
+$("rstart").onclick=function(){beep(440,.02);show("rrun");rload(0);wake()};
+$("rquit").onclick=function(){rstop();unwake();show("rintro")};
+$("rnext").onclick=function(){if(ri+1>=S.length){rfinish();return}rload(ri+1)};
+$("rprev").onclick=function(){rload(Math.max(0,ri-1))};
+$("rtodehn").onclick=function(){show("intro")};
+$("rhome").onclick=function(){show("menu")};
+
+/* ---------- Meine Werte ---------- */
+var DR=["Defensiv Slides Basis-Mitte","Defensiv Slides Basis-3","Basis-Slides 1-1 15s","Sprint Standard-4","Basis-Sprint 15s"];
+var vitems=[],vdb=null,vtimer=null;
+function esc(s){return String(s).replace(/[&<>"']/g,function(c){return{"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]})}
+function num(v){v=(v||"").trim().replace(",",".");if(!v)return null;var n=parseFloat(v);return isNaN(n)?null:n}
+function dec(n){return String(n).replace(".",",")}
+function fmtD(d){var p=String(d).split("-");return p.length===3?p[2]+"."+p[1]+"."+p[0]:esc(d)}
+function today(){var d=new Date();return d.getFullYear()+"-"+("0"+(d.getMonth()+1)).slice(-2)+"-"+("0"+d.getDate()).slice(-2)}
+$("vdr").innerHTML='<option value="">kein Drill</option>'+DR.map(function(x){return'<option>'+x+'</option>'}).join("");
+$("vd").value=today();
+function lsSave(){try{localStorage.setItem("werte",JSON.stringify(vitems))}catch(e){}}
+function vrender(){
+ var a=vitems.slice().sort(function(x,y){return String(x.datum).localeCompare(String(y.datum))||(x.ts||0)-(y.ts||0)});
+ var cm=a.filter(function(x){return x.cm!=null}),sp=a.filter(function(x){return x.s20!=null}),sum="";
+ function dl(f,l,u){var d=Math.round((l-f)*10)/10;return dec(f)+" → "+dec(l)+" "+u+(a.length&&cm.length+sp.length>0&&f!==l?" ("+(d>0?"+":"−")+dec(Math.abs(d))+")":"")}
+ if(cm.length)sum+='<div class="srow"><b>Fingerspitzen:</b> '+dl(cm[0].cm,cm[cm.length-1].cm,"cm")+'</div>';
+ if(sp.length){var best=Math.min.apply(null,sp.map(function(x){return x.s20}));sum+='<div class="srow"><b>20-m-Sprint:</b> '+dl(sp[0].s20,sp[sp.length-1].s20,"s")+'</div><div class="srow"><b>Bestzeit:</b> '+dec(best)+' s</div>'}
+ $("vsum").innerHTML=sum?'<b>Fortschritt</b>'+sum:"";$("vsum").classList.toggle("hide",!sum);
+ $("vlist").innerHTML=a.length?a.slice().reverse().map(function(x){
+  var v="";
+  if(x.cm!=null)v+='<div>Fingerspitzen: '+dec(x.cm)+' cm</div>';
+  if(x.s20!=null)v+='<div>20-m-Sprint: '+dec(x.s20)+' s</div>';
+  if(x.drill&&(x.pts!=null||x.avg!=null))v+='<div>'+esc(x.drill)+(x.pts!=null?' · '+dec(x.pts)+' Punkte':'')+(x.avg!=null?' · Ø '+dec(x.avg)+' s':'')+'</div>';
+  if(x.note)v+='<div style="color:var(--muted)">'+esc(x.note)+'</div>';
+  return'<div class="ent"><div class="eh"><b>'+fmtD(x.datum)+'</b><button data-id="'+esc(x.id)+'">Löschen</button></div><div class="ev">'+v+'</div></div>'}).join(""):'<p class="tip">Noch keine Einträge.</p>';
+}
+$("vlist").onclick=function(ev){var b=ev.target.closest("button");if(!b)return;
+ if(b.dataset.arm){var id=b.dataset.id;
+  if(vdb){vdb.doc(id).delete().catch(function(){})}else{vitems=vitems.filter(function(x){String(x.id);return String(x.id)!==id});lsSave();vrender()}
+ }else{b.dataset.arm="1";b.textContent="Wirklich löschen?";b.style.color="var(--accent)";setTimeout(function(){if(b.isConnected){delete b.dataset.arm;b.textContent="Löschen";b.style.color=""}},3000)}};
+$("vsave").onclick=function(){
+ var o={datum:$("vd").value||today(),ts:Date.now()},cm=num($("vcm").value),s=num($("vs").value),p=num($("vp").value),av=num($("va").value),dr=$("vdr").value,nt=$("vn").value.trim();
+ if(cm==null&&s==null&&p==null&&av==null){$("vmsg").textContent="Bitte mindestens einen Wert eintragen.";return}
+ if(cm!=null)o.cm=cm;if(s!=null)o.s20=s;if(p!=null)o.pts=p;if(av!=null)o.avg=av;if(dr&&(p!=null||av!=null))o.drill=dr;if(nt)o.note=nt;
+ function ok(){["vcm","vs","vp","va","vn"].forEach(function(i){$(i).value=""});$("vdr").value="";$("vmsg").textContent="Gespeichert ✓"}
+ if(vdb){vdb.add(o).then(ok).catch(function(){$("vmsg").textContent="Speichern hat nicht geklappt. Bitte noch einmal versuchen."})}
+ else{o.id=String(o.ts);vitems.push(o);lsSave();vrender();ok()}
+ clearTimeout(vtimer);vtimer=setTimeout(function(){$("vmsg").textContent=""},3000);
+};
+function vlocal(){vdb=null;try{vitems=JSON.parse(localStorage.getItem("werte")||"[]")}catch(e){vitems=[]}
+ $("vstore").textContent="Die Werte werden nur auf diesem Gerät im Browser gespeichert.";vrender()}
+(function(){
+ if(typeof claude==="undefined"||!claude.use){vlocal();return}
+ var done=false,t=setTimeout(function(){if(!done){done=true;vlocal()}},10000);
+ claude.use("db").then(function(db){
+  if(done)return;done=true;clearTimeout(t);
+  if(!db){vlocal();return}
+  vdb=db.collection("werte");
+  $("vstore").textContent="Die Werte werden mit dieser Seite gespeichert. Teile den Link nicht, wenn sie privat bleiben sollen.";
+  vdb.onSnapshot(function(s){vitems=s.docs.map(function(d){var x=d.data();x.id=d.id;return x});vrender()},function(){vlocal()});
+ }).catch(function(){if(!done){done=true;clearTimeout(t);vlocal()}});
+})();
+var _vr=vrender;
+vrender=function(){_vr();vmenu();vmenu2()};
+function vmenu(){
+ var a=vitems.slice().sort(function(x,y){return String(x.datum).localeCompare(String(y.datum))||(x.ts||0)-(y.ts||0)});
+ var cfg=[{k:"cm",l:"Fingerspitzen-Abstand",u:"cm",low:1},{k:"s20",l:"20-m-Sprint",u:"s",low:1}];
+ DR.forEach(function(d){cfg.push({k:"pts",l:d,u:"Punkte",low:0,dr:d})});
+ var h="";
+ cfg.forEach(function(c){
+  var se=a.filter(function(x){return x[c.k]!=null&&(!c.dr||x.drill===c.dr)});if(!se.length)return;
+  var vs=se.map(function(x){return x[c.k]}),st=vs[0],best=c.low?Math.min.apply(null,vs):Math.max.apply(null,vs),t;
+  if(se.length<2)t="Startwert, noch kein Vergleich";
+  else if(best===st)t="Start "+dec(st)+" "+c.u+" · noch kein Fortschritt";
+  else{var d=Math.round(Math.abs(best-st)*10)/10,pc=st!==0?Math.round(Math.abs(best-st)/Math.abs(st)*1000)/10:null;
+   t="Start "+dec(st)+" "+c.u+" · <em>"+(c.low?"−":"+")+dec(d)+" "+c.u+(pc!=null?" ("+dec(pc)+" % besser)":"")+"</em>"}
+  h+='<div class="brow"><div class="bl">'+esc(c.l)+': Bestwert '+dec(best)+' '+c.u+'</div><div class="bs">'+t+'</div></div>'});
+ $("mhome").innerHTML=h?'<b>Meine Bestwerte</b>'+h:"";$("mhome").classList.toggle("hide",!h);
+ $("vsum").innerHTML=h?'<b>Fortschritt</b>'+h:"";$("vsum").classList.toggle("hide",!h);
+}
+function vmenu2(){
+ var a=vitems.slice().sort(function(x,y){return String(x.datum).localeCompare(String(y.datum))||(x.ts||0)-(y.ts||0)});
+ var cfg=[{k:"cm",l:"Fingerspitzen-Abstand",u:"cm",low:1,f:function(){return svg(1)}},{k:"s20",l:"20-m-Sprint",u:"s",low:1,f:function(){return V(F.sprint1())}}];
+ var DF={"Defensiv Slides Basis-Mitte":"lslide","Defensiv Slides Basis-3":"arc","Basis-Slides 1-1 15s":"lslide","Sprint Standard-4":"sprint4","Basis-Sprint 15s":"sprint1"};
+ DR.forEach(function(d){cfg.push({k:"pts",l:d,u:"Punkte",low:0,dr:d,f:function(){return V(F[DF[d]]())}})});
+ var h="";
+ cfg.forEach(function(c){
+  var se=a.filter(function(x){return x[c.k]!=null&&(!c.dr||x.drill===c.dr)});if(!se.length)return;
+  var vs=se.map(function(x){return x[c.k]}),st=vs[0],cur=vs[vs.length-1],pv=vs.length>1?vs[vs.length-2]:null;
+  var best=c.low?Math.min.apply(null,vs):Math.max.apply(null,vs);
+  var imp=c.low?best<st:best>st,bd;
+  if(vs.length<2)bd='<span class="bdg">Startwert</span>';
+  else if(imp){var d=Math.round(Math.abs(best-st)*10)/10,pc=st!==0?Math.round(Math.abs(best-st)/Math.abs(st)*1000)/10:null;
+   bd='<span class="bdg good">'+(c.low?"▼ ":"▲ ")+dec(d)+" "+c.u+(pc!=null?" · "+dec(pc)+" % besser":"")+'</span>'}
+  else bd='<span class="bdg">noch kein Fortschritt</span>';
+  var sp="";
+  if(vs.length>1){var p=vs.slice(-10),mn=Math.min.apply(null,p),mx=Math.max.apply(null,p),n=p.length;
+   var pts=p.map(function(v,i){var r=mx===mn?.5:(v-mn)/(mx-mn);var y=4+(c.low?r:1-r)*22;return[(2+i/(n-1)*96).toFixed(1),y.toFixed(1)]});
+   sp='<svg class="spk" viewBox="0 0 100 30" preserveAspectRatio="none" aria-hidden="true"><polyline points="'+pts.map(function(q){return q.join(",")}).join(" ")+'" fill="none" stroke="var(--accent)" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" vector-effect="non-scaling-stroke"/></svg>'}
+  var lc="";
+  if(pv!=null){var dd=Math.round((cur-pv)*10)/10;
+   if(dd===0)lc='Zuletzt: '+dec(cur)+' '+c.u+' · unverändert';
+   else{var good=c.low?dd<0:dd>0;lc='Zuletzt: '+dec(cur)+' '+c.u+' · <b class="'+(good?"up":"dn")+'">'+(good?"↗ besser":"↘ schwächer")+' ('+(dd>0?"+":"−")+dec(Math.abs(dd))+')</b>'}}
+  else lc='Zuletzt: '+dec(cur)+' '+c.u;
+  h+='<div class="tile"><div class="tf">'+c.f()+'</div><div class="tb"><div class="tt">'+esc(c.l)+'</div><div class="rec">🏆 '+dec(best)+' <small>'+c.u+'</small></div>'+bd+sp+'<div class="lc">'+lc+'</div></div></div>'});
+ $("mhome").innerHTML=h?'<b style="font-size:17px">🏆 Meine Rekorde</b>'+h:"";$("mhome").classList.toggle("hide",!h);
+}
+$("mhome").onclick=function(){show("vals")};
+$("openVals").onclick=function(){show("vals")};
+$("vback").onclick=function(){show("menu")};
+$("rsave").onclick=function(){
+ var dr=RD[S[ri].n];if(!dr)return;
+ var p=num($("rp").value),av=num($("ra").value);
+ if(p==null&&av==null){$("rmsg").textContent="Bitte Punkte oder Durchschnitt eintragen.";return}
+ var o={datum:today(),ts:Date.now(),drill:dr};if(p!=null)o.pts=p;if(av!=null)o.avg=av;
+ function ok(){rcnt++;$("rp").value="";$("ra").value="";$("rmsg").textContent="Gespeichert ✓ ("+rcnt+")"}
+ if(vdb){vdb.add(o).then(ok).catch(function(){$("rmsg").textContent="Speichern hat nicht geklappt. Bitte noch einmal versuchen."})}
+ else{o.id=String(o.ts);vitems.push(o);lsSave();vrender();ok()}
+};
+})();
+</script>
+</body>
+</html>
