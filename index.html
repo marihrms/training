@@ -145,6 +145,7 @@ input,select{width:100%;margin-top:4px;padding:12px;border-radius:10px;border:1p
     <label>Datum<input type="date" id="vd"></label>
     <label>Fingerspitzen-Abstand zum Boden (cm)<input id="vcm" inputmode="decimal" placeholder="z. B. 16"></label>
     <label>20-m-Sprint (Sekunden)<input id="vs" inputmode="decimal" placeholder="z. B. 4,2"></label>
+    <label>Treppensprint-Zeit (Sekunden)<input id="vtr" inputmode="decimal" placeholder="z. B. 5,8"></label>
     <label>ReactionX-Drill<select id="vdr"></select></label>
     <div class="two"><label>Punkte<input id="vp" inputmode="numeric"></label><label>Durchschnitt (s)<input id="va" inputmode="decimal"></label></div>
     <label>Notiz<input id="vn" maxlength="120" placeholder="optional"></label>
@@ -196,6 +197,12 @@ input,select{width:100%;margin-top:4px;padding:12px;border-radius:10px;border:1p
     <button class="btn sec" id="rsave" style="margin-top:12px">Speichern</button>
     <p class="tip" id="rmsg" style="margin:8px 0 0;min-height:20px"></p>
   </div>
+  <div class="card hide" id="rform2" style="margin-bottom:12px">
+    <b>Zeit eintragen</b> <span style="color:var(--muted);font-size:13px">· Treppensprint</span>
+    <label>Zeit (Sekunden)<input id="rt" inputmode="decimal" placeholder="z. B. 5,8"></label>
+    <button class="btn sec" id="rsave2" style="margin-top:12px">Speichern</button>
+    <p class="tip" id="rmsg2" style="margin:8px 0 0;min-height:20px"></p>
+  </div>
   <div class="ctrl"><button id="rprev">Zurück</button><button class="main" id="rnext">Erledigt</button></div>
 </section>
 
@@ -241,7 +248,22 @@ var steps=[];
 EX.forEach(function(e){ if(e.two){steps.push({e:e,s:"Linke Seite"});steps.push({e:e,s:"Rechte Seite"});} else steps.push({e:e,s:""}); });
 var dur=40,PREP=5,idx=0,phase="prep",total=PREP*1000,rem=PREP*1000,paused=false,last=0,timer=null,ctx=null,lock=null,lastSec=-1;
 function show(id){["menu","intro","run","done","rintro","rrun","rdone","vals"].forEach(function(x){$(x).classList.toggle("hide",x!==id)});window.scrollTo(0,0)}
-function beep(f,d){try{ctx=ctx||new (window.AudioContext||window.webkitAudioContext)();var o=ctx.createOscillator(),g=ctx.createGain();o.frequency.value=f;g.gain.value=.15;o.connect(g);g.connect(ctx.destination);o.start();o.stop(ctx.currentTime+d)}catch(e){}}
+var AUD=null,AK=["660_0.08","880_0.25","660_0.12","880_0.2","880_0.3","440_0.02"];
+function wavUri(f,d){var sr=22050,n=Math.floor(sr*d),buf=new ArrayBuffer(44+n*2),v=new DataView(buf);
+ function w(o,s){for(var i=0;i<s.length;i++)v.setUint8(o+i,s.charCodeAt(i))}
+ w(0,"RIFF");v.setUint32(4,36+n*2,true);w(8,"WAVEfmt ");v.setUint32(16,16,true);v.setUint16(20,1,true);v.setUint16(22,1,true);v.setUint32(24,sr,true);v.setUint32(28,sr*2,true);v.setUint16(32,2,true);v.setUint16(34,16,true);w(36,"data");v.setUint32(40,n*2,true);
+ for(var i=0;i<n;i++){var env=Math.min(1,i/(sr*.008),(n-i)/(sr*.02));v.setInt16(44+i*2,Math.round(Math.sin(2*Math.PI*f*i/sr)*env*.9*32767),true)}
+ var b="",u=new Uint8Array(buf);for(var j=0;j<u.length;j++)b+=String.fromCharCode(u[j]);return"data:audio/wav;base64,"+btoa(b)}
+function audInit(){if(AUD)return;AUD={};AK.forEach(function(k){var p=k.split("_"),a=new Audio(wavUri(+p[0],+p[1]));a.preload="auto";AUD[k]=a})}
+function audUnlock(){
+ try{if(navigator.audioSession)navigator.audioSession.type="playback"}catch(e){}
+ try{audInit();Object.keys(AUD).forEach(function(k){var a=AUD[k];a.muted=true;var pr=a.play();if(pr&&pr.then){pr.then(function(){a.pause();a.currentTime=0;a.muted=false}).catch(function(){a.muted=false})}else{a.muted=false}})}catch(e){}
+ try{ctx=ctx||new (window.AudioContext||window.webkitAudioContext)();if(ctx.resume)ctx.resume()}catch(e){}
+}
+function audOnce(){audUnlock();["pointerdown","touchend","click"].forEach(function(e){document.removeEventListener(e,audOnce)})}
+["pointerdown","touchend","click"].forEach(function(e){document.addEventListener(e,audOnce,{passive:true})});
+function wa(f,d){try{ctx=ctx||new (window.AudioContext||window.webkitAudioContext)();if(ctx.state==="suspended")ctx.resume();var o=ctx.createOscillator(),g=ctx.createGain();o.frequency.value=f;g.gain.value=.5;o.connect(g);g.connect(ctx.destination);o.start();o.stop(ctx.currentTime+d)}catch(e){}}
+function beep(f,d){var a=AUD&&AUD[f+"_"+d];if(a){try{a.currentTime=0;var pr=a.play();if(pr&&pr.catch)pr.catch(function(){wa(f,d)});return}catch(e){}}wa(f,d)}
 function buzz(p){try{navigator.vibrate&&navigator.vibrate(p)}catch(e){}}
 function wake(){try{if(navigator.wakeLock){navigator.wakeLock.request("screen").then(function(l){lock=l}).catch(function(){})}}catch(e){}}
 function unwake(){try{lock&&lock.release();lock=null}catch(e){}}
@@ -337,7 +359,7 @@ var SPEED=[
  {p:"f",n:"Hocker-Move",a:"Andribbeln, tief, antippen, explosiv vorbei",r:"5 Durchgänge",d:"Hocker andribbeln, Grundstellung, antippen (nicht abstützen), kräftiger erster Schritt vorbei, Korbleger.",f:"stool"}
 ];
 var S=SPEED;
-var rcnt=0,RD={"Licht-Gleiter":"Defensiv Slides Basis-Mitte","Licht-Gleiter Pro":"Defensiv Slides Basis-3","Blitz-Gleiter":"Basis-Slides 1-1 15s","Licht-Sprint":"Sprint Standard-4","Blitz-Sprint":"Basis-Sprint 15s"};
+var rcnt2=0,rcnt=0,RD={"Licht-Gleiter":"Defensiv Slides Basis-Mitte","Licht-Gleiter Pro":"Defensiv Slides Basis-3","Blitz-Gleiter":"Basis-Slides 1-1 15s","Licht-Sprint":"Sprint Standard-4","Blitz-Sprint":"Basis-Sprint 15s"};
 var ri=0,rpt=null;
 function rlist(){var o="",lp0="";S.forEach(function(s){if(s.p!==lp0&&s.p!=="d"){o+='<div class="rh">'+PH[s.p][0]+'</div>'}lp0=s.p;o+='<div class="ri"><div>'+s.n+'</div><span>'+s.r+'</span></div>'});$("rList").innerHTML=o}
 rlist();
@@ -349,7 +371,7 @@ function rload(i){
  $("rph").textContent=PH[s.p][0];$("rph").style.background=PH[s.p][1];
  $("rnm").textContent=s.n;$("rapp").textContent=s.a;$("rreps").textContent=s.r;$("rtip").textContent=s.d;
  $("rfig").classList.toggle("hide",!!s.pause);
- $("rform").classList.toggle("hide",!RD[s.n]);$("rdrn").textContent=RD[s.n]?"· "+RD[s.n]:"";rcnt=0;$("rmsg").textContent="";$("rp").value="";$("ra").value="";$("rtimer").classList.toggle("hide",!(s.pause||s.hold));$("rsd").textContent=s.s||"";$("rsd").classList.toggle("hide",!s.s);
+ $("rform").classList.toggle("hide",!RD[s.n]);$("rdrn").textContent=RD[s.n]?"· "+RD[s.n]:"";rcnt=0;$("rmsg").textContent="";$("rp").value="";$("ra").value="";$("rform2").classList.toggle("hide",s.n!=="Treppensprints");rcnt2=0;$("rmsg2").textContent="";$("rt").value="";$("rtimer").classList.toggle("hide",!(s.pause||s.hold));$("rsd").textContent=s.s||"";$("rsd").classList.toggle("hide",!s.s);
  $("rnext").textContent=s.pause?"Pause überspringen":s.hold?"Überspringen":(i===S.length-1?"Fertig":"Erledigt");
  if(s.pause){
   $("rlbl").textContent="Pause";$("rring").style.stroke="var(--accent)";var end=Date.now()+s.pause*1000,tot=s.pause*1000;
@@ -383,7 +405,7 @@ F.one=function(){return pr([50,66],[50,58],[50,36],[[[50,22],[50,4]],[[66,36],[6
 F.calf=function(){return pr([50,68],[50,60],[50,40],[[[48,26],[48,12]],[[52,26],[52,12]]],[[[42,46]],[[58,46]]])+ar(78,12,78,46)};
 var POWER=[
  {p:"g",n:"Treppensprints",a:"Im Treppenhaus",r:"4 bis 6x",d:"8 bis 12 Stufen hoch sprinten, eine Stufe pro Schritt, Oberkörper leicht nach vorn, Arme mitschwingen. Runter immer langsam gehen, Hand am Geländer. 1 bis 2 Minuten Pause. Sportschuhe, trockene Stufen, ein Erwachsener schaut zu.",f:"stairs"},
- {p:"h",n:"Plank",a:"Rumpf",r:"30 Sekunden",hold:30,d:"Körper gerade wie ein Brett, Bauch fest, nicht ins Hohlkreuz fallen.",f:"plank"},
+ {p:"h",n:"Plank",a:"Rumpf",r:"40 Sekunden",hold:40,d:"Körper gerade wie ein Brett, Bauch fest, nicht ins Hohlkreuz fallen.",f:"plank"},
  {p:"h",n:"Seitstütz",s:"Linke Seite",a:"Rumpf",r:"20 Sekunden",hold:20,d:"Hüfte hoch, Körper bildet eine Linie.",f:"side"},
  {p:"h",n:"Seitstütz",s:"Rechte Seite",a:"Rumpf",r:"20 Sekunden",hold:20,d:"Hüfte hoch, Körper bildet eine Linie.",f:"side"},
  {p:"h",n:"Dead Bug (Käfer)",a:"Rumpf",r:"8x je Seite",d:"Rücken am Boden, gegengleich Arm und Bein strecken.",f:"dead"},
@@ -426,6 +448,7 @@ function vrender(){
   var v="";
   if(x.cm!=null)v+='<div>Fingerspitzen: '+dec(x.cm)+' cm</div>';
   if(x.s20!=null)v+='<div>20-m-Sprint: '+dec(x.s20)+' s</div>';
+  if(x.tr!=null)v+='<div>Treppensprint: '+dec(x.tr)+' s</div>';
   if(x.drill&&(x.pts!=null||x.avg!=null))v+='<div>'+esc(x.drill)+(x.pts!=null?' · '+dec(x.pts)+' Punkte':'')+(x.avg!=null?' · Ø '+dec(x.avg)+' s':'')+'</div>';
   if(x.note)v+='<div style="color:var(--muted)">'+esc(x.note)+'</div>';
   return'<div class="ent"><div class="eh"><b>'+fmtD(x.datum)+'</b><button data-id="'+esc(x.id)+'">Löschen</button></div><div class="ev">'+v+'</div></div>'}).join(""):'<p class="tip">Noch keine Einträge.</p>';
@@ -435,10 +458,10 @@ $("vlist").onclick=function(ev){var b=ev.target.closest("button");if(!b)return;
   if(vdb){vdb.doc(id).delete().catch(function(){})}else{vitems=vitems.filter(function(x){String(x.id);return String(x.id)!==id});lsSave();vrender()}
  }else{b.dataset.arm="1";b.textContent="Wirklich löschen?";b.style.color="var(--accent)";setTimeout(function(){if(b.isConnected){delete b.dataset.arm;b.textContent="Löschen";b.style.color=""}},3000)}};
 $("vsave").onclick=function(){
- var o={datum:$("vd").value||today(),ts:Date.now()},cm=num($("vcm").value),s=num($("vs").value),p=num($("vp").value),av=num($("va").value),dr=$("vdr").value,nt=$("vn").value.trim();
- if(cm==null&&s==null&&p==null&&av==null){$("vmsg").textContent="Bitte mindestens einen Wert eintragen.";return}
- if(cm!=null)o.cm=cm;if(s!=null)o.s20=s;if(p!=null)o.pts=p;if(av!=null)o.avg=av;if(dr&&(p!=null||av!=null))o.drill=dr;if(nt)o.note=nt;
- function ok(){["vcm","vs","vp","va","vn"].forEach(function(i){$(i).value=""});$("vdr").value="";$("vmsg").textContent="Gespeichert ✓"}
+ var o={datum:$("vd").value||today(),ts:Date.now()},cm=num($("vcm").value),s=num($("vs").value),tr=num($("vtr").value),p=num($("vp").value),av=num($("va").value),dr=$("vdr").value,nt=$("vn").value.trim();
+ if(cm==null&&s==null&&tr==null&&p==null&&av==null){$("vmsg").textContent="Bitte mindestens einen Wert eintragen.";return}
+ if(cm!=null)o.cm=cm;if(s!=null)o.s20=s;if(tr!=null)o.tr=tr;if(p!=null)o.pts=p;if(av!=null)o.avg=av;if(dr&&(p!=null||av!=null))o.drill=dr;if(nt)o.note=nt;
+ function ok(){["vcm","vs","vtr","vp","va","vn"].forEach(function(i){$(i).value=""});$("vdr").value="";$("vmsg").textContent="Gespeichert ✓"}
  if(vdb){vdb.add(o).then(ok).catch(function(){$("vmsg").textContent="Speichern hat nicht geklappt. Bitte noch einmal versuchen."})}
  else{o.id=String(o.ts);vitems.push(o);lsSave();vrender();ok()}
  clearTimeout(vtimer);vtimer=setTimeout(function(){$("vmsg").textContent=""},3000);
@@ -504,7 +527,7 @@ $("vimb").onclick=function(){
  var arr;try{arr=JSON.parse($("vimt").value)}catch(e){$("vims").textContent="Das sieht nicht wie die Werteliste aus. Bitte den ganzen Text einf\u00fcgen.";return}
  if(!Array.isArray(arr)){$("vims").textContent="Das sieht nicht wie die Werteliste aus. Bitte den ganzen Text einf\u00fcgen.";return}
  var have={};vitems.forEach(function(x){if(x.ts!=null)have[x.ts]=1});
- var todo=arr.filter(function(o){return o&&typeof o.datum==="string"&&(o.cm!=null||o.s20!=null||o.pts!=null||o.avg!=null)&&!(o.ts!=null&&have[o.ts])}).map(function(o){var c={datum:o.datum,ts:o.ts||Date.now()};["cm","s20","pts","avg"].forEach(function(k){if(typeof o[k]==="number")c[k]=o[k]});if(typeof o.drill==="string")c.drill=o.drill;if(typeof o.note==="string")c.note=o.note;return c});
+ var todo=arr.filter(function(o){return o&&typeof o.datum==="string"&&(o.cm!=null||o.s20!=null||o.tr!=null||o.pts!=null||o.avg!=null)&&!(o.ts!=null&&have[o.ts])}).map(function(o){var c={datum:o.datum,ts:o.ts||Date.now()};["cm","s20","tr","pts","avg"].forEach(function(k){if(typeof o[k]==="number")c[k]=o[k]});if(typeof o.drill==="string")c.drill=o.drill;if(typeof o.note==="string")c.note=o.note;return c});
  if(!todo.length){$("vims").textContent="Nichts Neues zu importieren, alles ist schon vorhanden.";return}
  $("vims").textContent="Importiere ...";
  var p;
@@ -519,7 +542,7 @@ vrender=function(){_vr();vmenu();vmenu2()};
 vrender();
 function vmenu(){
  var a=vitems.slice().sort(function(x,y){return String(x.datum).localeCompare(String(y.datum))||(x.ts||0)-(y.ts||0)});
- var cfg=[{k:"cm",l:"Fingerspitzen-Abstand",u:"cm",low:1},{k:"s20",l:"20-m-Sprint",u:"s",low:1}];
+ var cfg=[{k:"cm",l:"Fingerspitzen-Abstand",u:"cm",low:1},{k:"s20",l:"20-m-Sprint",u:"s",low:1},{k:"tr",l:"Treppensprint",u:"s",low:1}];
  DR.forEach(function(d){cfg.push({k:"pts",l:d,u:"Punkte",low:0,dr:d})});
  var h="";
  cfg.forEach(function(c){
@@ -535,7 +558,7 @@ function vmenu(){
 }
 function vmenu2(){
  var a=vitems.slice().sort(function(x,y){return String(x.datum).localeCompare(String(y.datum))||(x.ts||0)-(y.ts||0)});
- var cfg=[{k:"cm",l:"Fingerspitzen-Abstand",u:"cm",low:1,f:function(){return svg(1)}},{k:"s20",l:"20-m-Sprint",u:"s",low:1,f:function(){return V(F.sprint1())}}];
+ var cfg=[{k:"cm",l:"Fingerspitzen-Abstand",u:"cm",low:1,f:function(){return svg(1)}},{k:"s20",l:"20-m-Sprint",u:"s",low:1,f:function(){return V(F.sprint1())}},{k:"tr",l:"Treppensprint-Zeit",u:"s",low:1,f:function(){return V(F.stairs())}}];
  var DF={"Defensiv Slides Basis-Mitte":"lslide","Defensiv Slides Basis-3":"arc","Basis-Slides 1-1 15s":"lslide","Sprint Standard-4":"sprint4","Basis-Sprint 15s":"sprint1"};
  DR.forEach(function(d){cfg.push({k:"pts",l:d,u:"Punkte",low:0,dr:d,f:function(){return V(F[DF[d]]())}})});
  var h="";
@@ -563,6 +586,14 @@ function vmenu2(){
 $("mhome").onclick=function(){show("vals")};
 $("openVals").onclick=function(){show("vals")};
 $("vback").onclick=function(){show("menu")};
+$("rsave2").onclick=function(){
+ var t=num($("rt").value);
+ if(t==null){$("rmsg2").textContent="Bitte die Zeit in Sekunden eintragen.";return}
+ var o={datum:today(),ts:Date.now(),tr:t};
+ function ok(){rcnt2++;$("rt").value="";$("rmsg2").textContent="Gespeichert ✓ ("+rcnt2+")"}
+ if(vdb){vdb.add(o).then(ok).catch(function(){$("rmsg2").textContent="Speichern hat nicht geklappt. Bitte noch einmal versuchen."})}
+ else{o.id=String(o.ts);vitems.push(o);lsSave();vrender();ok()}
+};
 $("rsave").onclick=function(){
  var dr=RD[S[ri].n];if(!dr)return;
  var p=num($("rp").value),av=num($("ra").value);
