@@ -154,6 +154,13 @@ input,select{width:100%;margin-top:4px;padding:12px;border-radius:10px;border:1p
   <h2 style="font-size:18px;margin:20px 0 10px">Verlauf</h2>
   <div id="vlist"></div>
   <p class="tip" id="vstore"></p>
+  <div class="card" id="vimp" style="margin-top:16px">
+    <b>Werte importieren</b>
+    <p class="tip" style="margin:6px 0 0">Eine Werteliste (JSON) hier einfügen. Schon vorhandene Einträge werden nicht doppelt angelegt.</p>
+    <label>Werteliste<textarea id="vimt" rows="4" style="width:100%;margin-top:4px;padding:10px;border-radius:10px;border:1px solid var(--line);background:var(--bg);color:var(--text);font:inherit;font-size:14px" spellcheck="false"></textarea></label>
+    <button class="btn sec" id="vimb" style="margin-top:12px">Importieren</button>
+    <p class="tip" id="vims" style="margin:8px 0 0;min-height:20px"></p>
+  </div>
   <div class="card" id="vcloud" style="margin-top:16px">
     <b>Sync zwischen Handys</b>
     <p class="tip" id="vcs" style="margin:6px 0 0">Nicht verbunden. Die Werte liegen nur auf diesem Handy.</p>
@@ -491,6 +498,21 @@ $("vcx").onclick=function(){
  clearInterval(cpoll);cfg=null;cshow(false);$("vcc").value="";cstat("Nicht verbunden. Die Werte liegen nur auf diesem Handy.");vlocal();
 };
 if(typeof claude!=="undefined"&&claude.use)$("vcloud").classList.add("hide");
+
+
+$("vimb").onclick=function(){
+ var arr;try{arr=JSON.parse($("vimt").value)}catch(e){$("vims").textContent="Das sieht nicht wie die Werteliste aus. Bitte den ganzen Text einf\u00fcgen.";return}
+ if(!Array.isArray(arr)){$("vims").textContent="Das sieht nicht wie die Werteliste aus. Bitte den ganzen Text einf\u00fcgen.";return}
+ var have={};vitems.forEach(function(x){if(x.ts!=null)have[x.ts]=1});
+ var todo=arr.filter(function(o){return o&&typeof o.datum==="string"&&(o.cm!=null||o.s20!=null||o.pts!=null||o.avg!=null)&&!(o.ts!=null&&have[o.ts])}).map(function(o){var c={datum:o.datum,ts:o.ts||Date.now()};["cm","s20","pts","avg"].forEach(function(k){if(typeof o[k]==="number")c[k]=o[k]});if(typeof o.drill==="string")c.drill=o.drill;if(typeof o.note==="string")c.note=o.note;return c});
+ if(!todo.length){$("vims").textContent="Nichts Neues zu importieren, alles ist schon vorhanden.";return}
+ $("vims").textContent="Importiere ...";
+ var p;
+ if(cfg){p=Promise.all(todo.map(function(o){return cpost(o)})).then(cpull)}
+ else if(vdb){p=Promise.all(todo.map(function(o){return vdb.add(o)}))}
+ else{todo.forEach(function(o,i){o.id=String(o.ts)+"-"+i;vitems.push(o)});lsSave();vrender();p=Promise.resolve()}
+ p.then(function(){$("vims").textContent=todo.length+" Eintr\u00e4ge importiert \u2713";$("vimt").value=""}).catch(function(e){$("vims").textContent="Import hat nicht geklappt ("+e.message+")."});
+};
 
 var _vr=vrender;
 vrender=function(){_vr();vmenu();vmenu2()};
