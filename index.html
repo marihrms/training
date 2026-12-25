@@ -516,6 +516,7 @@ $("vimb").onclick=function(){
 
 var _vr=vrender;
 vrender=function(){_vr();vmenu();vmenu2()};
+vrender();
 function vmenu(){
  var a=vitems.slice().sort(function(x,y){return String(x.datum).localeCompare(String(y.datum))||(x.ts||0)-(y.ts||0)});
  var cfg=[{k:"cm",l:"Fingerspitzen-Abstand",u:"cm",low:1},{k:"s20",l:"20-m-Sprint",u:"s",low:1}];
