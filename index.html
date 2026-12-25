@@ -98,7 +98,7 @@ input,select{width:100%;margin-top:4px;padding:12px;border-radius:10px;border:1p
   <p class="sub">Wähle ein Programm.</p>
   <button class="card menu-item" id="openStretch"><span class="ico">🤸</span><div><b>Dehnroutine</b><span>6 Übungen, ca. 7 Minuten</span></div></button>
   <button class="card menu-item" id="openSpeed"><span class="ico">⚡</span><div><b>Schnelligkeits-Routine</b><span>14 Übungen, ca. 45 Minuten</span></div></button>
-  <button class="card menu-item" id="openPower"><span class="ico">🔥</span><div><b>Treppen + Kraft und Rumpf</b><span>10 Schritte, ca. 25 Minuten</span></div></button>
+  <button class="card menu-item" id="openPower"><span class="ico">🔥</span><div><b>Treppen + Kraft und Rumpf</b><span>14 Schritte, ca. 30 Minuten</span></div></button>
   <button class="card menu-item" id="openVals"><span class="ico">📈</span><div><b>Meine Werte</b><span>20-m-Sprint, Fingerspitzen, Reaktionspunkte</span></div></button>
   <button class="card hide" id="mhome"></button>
 </section>
@@ -404,6 +404,10 @@ F.squat=function(){return pr([52,56],[46,50],[26,26],[[[52,28],[46,4]]],[[[68,46
 F.one=function(){return pr([50,66],[50,58],[50,36],[[[50,22],[50,4]],[[66,36],[62,22]]],[[[32,52]],[[68,52]]])};
 F.calf=function(){return pr([50,68],[50,60],[50,40],[[[48,26],[48,12]],[[52,26],[52,12]]],[[[42,46]],[[58,46]]])+ar(78,12,78,46)};
 var POWER=[
+ {p:"a",n:"Pogo-Federn",a:"Pogos",r:"4x hin-zurück",d:"Kleine, schnelle, federnde Sprünge, die Füße aktivieren.",f:"pogo"},
+ {p:"a",n:"Seitwärts-Gleiter",a:"Defense Slides",r:"6x hin-zurück",d:"Seitlich gleiten, Knie gebeugt, Füße nicht überkreuzen.",f:"slide"},
+ {p:"a",n:"Tiefe Schritte",a:"Lunges",r:"5x je Seite",d:"Langsam und kontrolliert in den Ausfallschritt.",f:"lunge"},
+ {p:"a",n:"Locker die Treppe hoch",a:"Treppe warm laufen",r:"2x",d:"Locker hoch traben, nicht sprinten. So werden Waden, Hüfte und Sprunggelenke warm, bevor es schnell wird.",f:"stairs"},
  {p:"g",n:"Treppensprints",a:"Im Treppenhaus",r:"4 bis 6x",d:"8 bis 12 Stufen hoch sprinten, eine Stufe pro Schritt, Oberkörper leicht nach vorn, Arme mitschwingen. Runter immer langsam gehen, Hand am Geländer. 1 bis 2 Minuten Pause. Sportschuhe, trockene Stufen, ein Erwachsener schaut zu.",f:"stairs"},
  {p:"h",n:"Plank",a:"Rumpf",r:"40 Sekunden",hold:40,d:"Körper gerade wie ein Brett, Bauch fest, nicht ins Hohlkreuz fallen.",f:"plank"},
  {p:"h",n:"Seitstütz",s:"Linke Seite",a:"Rumpf",r:"20 Sekunden",hold:20,d:"Hüfte hoch, Körper bildet eine Linie.",f:"side"},
@@ -417,7 +421,7 @@ var POWER=[
 ];
 function openR(l,t,sb){S=l;$("rtitle").textContent=t;$("rsub").textContent=sb;rlist();show("rintro")}
 $("openSpeed").onclick=function(){openR(SPEED,"Schnelligkeits-Routine","Aufwecken, Reaktionslichter, Sprints und Sprünge. Sauber vor schnell. Danach dehnen.")};
-$("openPower").onclick=function(){openR(POWER,"Treppen + Kraft und Rumpf","Erst Treppensprints, dann Kraft und Rumpf in 2 Runden. Danach Blackroll und dehnen.")};
+$("openPower").onclick=function(){openR(POWER,"Treppen + Kraft und Rumpf","Erst aufwärmen, dann Treppensprints und Kraft und Rumpf in 2 Runden. Danach Blackroll und dehnen.")};
 $("rback").onclick=function(){show("menu")};
 $("rstart").onclick=function(){beep(440,.02);show("rrun");rload(0);wake()};
 $("rquit").onclick=function(){rstop();unwake();show("rintro")};
